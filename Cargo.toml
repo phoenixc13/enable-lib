@@ -1,0 +1,66 @@
+[package]
+name          = "enable-lib"
+version       = "0.1.0"
+edition       = "2021"
+authors       = ["phoenixc13"]
+description   = "ENABLE -- cognitive refinement layer of the APSE 1.1 ecosystem. Sparse tensor ops, DAG computation graph, AXON ingestion bridge."
+license       = "MIT"
+repository    = "https://github.com/phoenixc13/enable-lib"
+keywords      = ["apse", "enable", "tensor", "neural", "graph"]
+categories    = ["science", "algorithms"]
+readme        = "README.md"
+
+[lib]
+name  = "enable"
+path  = "src/lib.rs"
+
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+
+[dependencies]
+# Serialisation for EnablePacket (ENABLE -> APEX wire format)
+serde       = { version = "1", features = ["derive"], optional = true }
+serde_json  = { version = "1", optional = true }
+
+# Logging (lightweight)
+log         = "0.4"
+
+# Random number generator (weight init)
+rand        = { version = "0.8", optional = true }
+
+# Parallel iteration (optional SIMD speedup)
+rayon       = { version = "1", optional = true }
+
+# ---------------------------------------------------------------------------
+# Dev-dependencies  (tests only)
+# ---------------------------------------------------------------------------
+
+[dev-dependencies]
+env_logger = "0.11"
+
+# ---------------------------------------------------------------------------
+# Features
+# ---------------------------------------------------------------------------
+
+[features]
+default   = []
+serde     = ["dep:serde", "dep:serde_json"]
+rand      = ["dep:rand"]
+parallel  = ["dep:rayon"]
+# Enable all optional features for CI
+full      = ["serde", "rand", "parallel"]
+
+# ---------------------------------------------------------------------------
+# Profile overrides
+# ---------------------------------------------------------------------------
+
+[profile.release]
+opt-level = 3
+lto       = true
+codegen-units = 1
+panic     = "abort"
+
+[profile.dev]
+opt-level = 0
+debug     = true
